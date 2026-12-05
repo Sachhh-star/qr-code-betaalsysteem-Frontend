@@ -156,6 +156,29 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 5 – "+"-knop en een bestelling bijhouden (5 december)
+**Gedaan**
+- Een tweede geheugen voor de bestelling: `const [order, setOrder] = useState([])`.
+- Een functie `addToOrder(dish)` die een **nieuwe** lijst maakt met alles wat er al in zat, plus het nieuwe gerecht: `setOrder([...order, dish])`.
+- Bij elk gerecht een knop: `<button onClick={() => addToOrder(dish)}>+</button>`.
+- Onderaan: `In je bestelling: {order.length} gerechten`.
+
+**Getest**
+- Bij alle 9 gerechten staat een "+"-knop. ✅
+- Bij het openen: *In je bestelling: 0 gerechten*. ✅
+- 1× Pizza → **1**, nog 1× Pizza → **2**, 1× Cola → **3**. ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `useState(categories)` werkte toevallig, maar betekent "de bestelling begint met het hele menu". Een nieuwe bestelling begint **leeg**: `useState([])`.
+- `order.map` in plaats van `order.length`: `.map` doet iets met elk item, `.length` **telt** de items.
+
+**Waarom `setOrder` en niet `order.push(dish)`?**
+- `push` verandert de lijst stilletjes; React merkt het niet en het scherm blijft hetzelfde.
+- `setOrder` geeft een **nieuwe** lijst aan React. Dan weet React dat er iets veranderd is en tekent het scherm opnieuw.
+- De **keuken** krijgt de bestelling pas als de gast op "Bestellen" drukt (later: `POST /api/orders`).
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -168,6 +191,8 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [ ] Mockups website (Safa) en mobiel (Beam)
 - [x] Menukaart tonen met gegevens uit `GET /api/menu`
 - [x] "geen" tonen als een gerecht geen allergenen heeft
-- [ ] Knop "+" om een gerecht aan de bestelling toe te voegen (US-03)
+- [x] Knop "+" om een gerecht aan de bestelling toe te voegen (US-03)
+- [ ] Overzicht van de bestelling met aantallen en totaalbedrag
+- [ ] Toegankelijke knoppen (schermlezer zegt welk gerecht)
 - [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [ ] Bestellen, keukenscherm, betalen

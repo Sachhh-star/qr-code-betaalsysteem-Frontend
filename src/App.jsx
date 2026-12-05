@@ -10,6 +10,15 @@ function App() {
 
   const total = order.reduce((sum, dish) => sum + Number(dish.price), 0);
 
+  function countInOrder(dish) {
+    return order.filter((item) => item.id === dish.id).length;
+  }
+
+  const allDishes = categories.flatMap((category) => category.dishes);
+  const orderedDishes = allDishes.filter(
+    (dish) => countInOrder(dish) > 0,
+  );
+
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/menu")
       .then((response) => response.json())
@@ -29,13 +38,34 @@ function App() {
                 <h3>{dish.name}</h3>
                 <p>{dish.description}</p>
                 <p>€ {dish.price}</p>
-                <p>Allergenen: {dish.allergens.length > 0 ? dish.allergens.join(", ") : "geen"}</p>
-                <button aria-label={`${dish.name} toevoegen`} onClick={() => addToOrder(dish)}>+</button>
+                <p>
+                  Allergenen:{" "}
+                  {dish.allergens.length > 0
+                    ? dish.allergens.join(", ")
+                    : "geen"}
+                </p>
+                <button
+                  aria-label={`${dish.name} toevoegen`}
+                  onClick={() => addToOrder(dish)}
+                >
+                  +
+                </button>
               </article>
             ))}
           </section>
         ))}
 
+        <section>
+          <h2>Je bestelling</h2>
+          <ul>
+            {orderedDishes.map((dish) => (
+              <li key={dish.id}>
+                {countInOrder(dish)}x {dish.name} €{" "}
+                {(countInOrder(dish) * Number(dish.price)).toFixed(2)}
+              </li>
+            ))}
+          </ul>
+        </section>
         <p>In je bestelling: {order.length} gerechten</p>
         <p>Totaal: € {total.toFixed(2)}</p>
       </main>

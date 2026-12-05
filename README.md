@@ -204,6 +204,30 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 7 – Overzicht "Je bestelling" met aantal per gerecht (5 december)
+**Gedaan**
+- Functie `countInOrder(dish)`: telt met `.filter()` hoe vaak een gerecht in de bestelling zit.
+  `return order.filter((item) => item.id === dish.id).length;`
+- `allDishes`: alle gerechten in één lijst met `categories.flatMap((category) => category.dishes)`.
+- `orderedDishes`: alleen de gerechten die minstens één keer besteld zijn (`countInOrder(dish) > 0`).
+- Een `<section>` met `<h2>Je bestelling</h2>` en een `<ul>` met per gerecht: aantal, naam en subtotaal.
+
+**Getest**
+- Bij het openen is de lijst leeg. ✅
+- 2× Pizza Margherita + 1× Cola → *2x Pizza Margherita € 25.00* en *1x Cola € 3.00*. ✅
+- Pizza staat maar **één keer** in de lijst, met *2x* ervoor. ✅
+- Totaal blijft *€ 28.00*. ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `dish.order` bestaat niet: we vergelijken **id met id** (`dish.id`).
+- `countInOrder(dish) > orderedDishes` gebruikte de lijst in zijn eigen definitie. Dat geeft *"Cannot access 'orderedDishes' before initialization"* en een wit scherm. Het moest `> 0` zijn.
+- In de regel stond eerst de prijs waar de **naam** hoorde.
+
+**Waarom vergelijken we op `id` en niet op `name`?**
+- Het `id` is in de database altijd **uniek**. Een naam kan in de toekomst veranderen of twee keer voorkomen.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -219,6 +243,8 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Knop "+" om een gerecht aan de bestelling toe te voegen (US-03)
 - [x] Totaalbedrag van de bestelling
 - [x] Toegankelijke knoppen (schermlezer zegt welk gerecht)
-- [ ] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
+- [x] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
+- [ ] Knop "–" om een gerecht weer uit de bestelling te halen
+- [ ] Bestelling versturen naar de backend (`POST /api/orders`)
 - [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [ ] Bestellen, keukenscherm, betalen

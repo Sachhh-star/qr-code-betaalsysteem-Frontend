@@ -228,6 +228,33 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 8 – "–" en "+" in het overzicht (6 december)
+**Gedaan**
+- Functie `removeFromOrder(dish)` die **één** exemplaar van een gerecht weghaalt:
+  ```jsx
+  const index = order.findIndex((item) => item.id === dish.id);
+  setOrder(order.filter((item, i) => i !== index));
+  ```
+- In elke regel van *Je bestelling* een **–**-knop (`removeFromOrder`) en een **+**-knop (`addToOrder`), allebei met een `aria-label` (*"Eén Pizza Margherita minder/meer"*).
+
+**Getest**
+| Actie | Overzicht | Totaal |
+|---|---|---|
+| 2× Pizza + 1× Cola | 2x Pizza, 1x Cola | € 28.00 ✅ |
+| – bij Pizza | 1x Pizza, 1x Cola | € 15.50 ✅ |
+| nog een keer – bij Pizza | alleen 1x Cola (Pizza verdwenen) | € 3.00 ✅ |
+| + bij Cola | 2x Cola | € 6.00 ✅ |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `item.id === dish.name` vergelijkt een getal met een tekst en is nooit waar. `findIndex` geeft dan `-1` (*niet gevonden*) en er wordt niets weggehaald.
+- `onClick={() => order(dish)}` gaf *"order is not a function"*: `order` is de **lijst**, geen functie.
+
+**Waarom `findIndex` en niet alleen `filter` op id?**
+- `order.filter((item) => item.id !== dish.id)` haalt **alle** Pizza's weg (`[Pizza, Pizza, Cola]` → `[Cola]`).
+- Met `findIndex` zoek je eerst de **plek** van de eerste Pizza en haal je alleen **die** weg (`[Pizza, Cola]`).
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -244,7 +271,7 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Totaalbedrag van de bestelling
 - [x] Toegankelijke knoppen (schermlezer zegt welk gerecht)
 - [x] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
-- [ ] Knop "–" om een gerecht weer uit de bestelling te halen
+- [x] Knop "–" om een gerecht weer uit de bestelling te halen
 - [ ] Bestelling versturen naar de backend (`POST /api/orders`)
 - [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [ ] Bestellen, keukenscherm, betalen

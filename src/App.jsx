@@ -8,6 +8,11 @@ function App() {
     setOrder([...order, dish]);
   }
 
+  function removeFromOrder(dish) {
+    const index = order.findIndex((item) => item.id === dish.id);
+    setOrder(order.filter((item, i) => i !== index));
+  }
+
   const total = order.reduce((sum, dish) => sum + Number(dish.price), 0);
 
   function countInOrder(dish) {
@@ -15,9 +20,7 @@ function App() {
   }
 
   const allDishes = categories.flatMap((category) => category.dishes);
-  const orderedDishes = allDishes.filter(
-    (dish) => countInOrder(dish) > 0,
-  );
+  const orderedDishes = allDishes.filter((dish) => countInOrder(dish) > 0);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/menu")
@@ -62,6 +65,18 @@ function App() {
               <li key={dish.id}>
                 {countInOrder(dish)}x {dish.name} €{" "}
                 {(countInOrder(dish) * Number(dish.price)).toFixed(2)}
+                <button
+                  aria-label={`Eén ${dish.name} minder`}
+                  onClick={() => removeFromOrder(dish)}
+                >
+                  –
+                </button>
+                <button
+                  aria-label={`Eén ${dish.name} meer`}
+                  onClick={() => addToOrder(dish)}
+                >
+                  +
+                </button>
               </li>
             ))}
           </ul>

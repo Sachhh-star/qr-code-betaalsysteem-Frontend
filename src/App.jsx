@@ -8,6 +8,8 @@ function App() {
     setOrder([...order, dish]);
   }
 
+  const total = order.reduce((sum, dish) => sum + Number(dish.price), 0);
+
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/menu")
       .then((response) => response.json())
@@ -28,13 +30,14 @@ function App() {
                 <p>{dish.description}</p>
                 <p>€ {dish.price}</p>
                 <p>Allergenen: {dish.allergens.length > 0 ? dish.allergens.join(", ") : "geen"}</p>
-                <button onClick={() => addToOrder(dish)}>+</button>
+                <button aria-label={`${dish.name} toevoegen`} onClick={() => addToOrder(dish)}>+</button>
               </article>
             ))}
           </section>
         ))}
 
         <p>In je bestelling: {order.length} gerechten</p>
+        <p>Totaal: € {total.toFixed(2)}</p>
       </main>
     </>
   );

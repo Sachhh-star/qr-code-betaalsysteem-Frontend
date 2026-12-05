@@ -179,6 +179,31 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 6 – Totaalbedrag en toegankelijke knoppen (5 december)
+**Gedaan**
+- Totaal uitgerekend met `.reduce()`:
+  `const total = order.reduce((sum, dish) => sum + Number(dish.price), 0);`
+- Totaal getoond met 2 decimalen: `Totaal: € {total.toFixed(2)}`.
+- Elke "+"-knop kreeg een `aria-label`, zodat een schermlezer zegt welk gerecht het is:
+  `` aria-label={`${dish.name} toevoegen`} ``
+
+**Getest**
+- Bij het openen: *Totaal: € 0.00*. ✅
+- 2× Pizza Margherita (€ 12,50) + 1× Cola (€ 3,00) → *3 gerechten* en *Totaal: € 28.00*. ✅
+- Elk gerecht heeft precies **één** knop. ✅
+- De schermlezer-namen kloppen, bijvoorbeeld *"Pizza Margherita toevoegen"*. ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `dish.addToOrder` gaf `NaN` (*Not a Number*): `addToOrder` is een functie, geen veld. Het veld heet `price`.
+- Een tweede knop gemaakt in plaats van de bestaande knop aan te passen.
+- `aria-label="{...}"` met aanhalingstekens wordt **gewone tekst**. Met `{ }` is het JavaScript.
+
+**Waarom zo?**
+- De prijs komt uit de API als **tekst** (`"12.50"`). Tekst + tekst wordt aan elkaar geplakt (`"12.50" + "3.00"` = `"12.503.00"`). Met `Number()` wordt het een getal.
+- Toegankelijkheid is een eis uit de Quick Scan. Zonder `aria-label` hoort iemand met een schermlezer negen keer alleen *"plus"*.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -192,7 +217,8 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Menukaart tonen met gegevens uit `GET /api/menu`
 - [x] "geen" tonen als een gerecht geen allergenen heeft
 - [x] Knop "+" om een gerecht aan de bestelling toe te voegen (US-03)
-- [ ] Overzicht van de bestelling met aantallen en totaalbedrag
-- [ ] Toegankelijke knoppen (schermlezer zegt welk gerecht)
+- [x] Totaalbedrag van de bestelling
+- [x] Toegankelijke knoppen (schermlezer zegt welk gerecht)
+- [ ] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
 - [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [ ] Bestellen, keukenscherm, betalen

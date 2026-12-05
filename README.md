@@ -137,6 +137,25 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 4 – "geen" tonen als er geen allergenen zijn (5 december)
+**Gedaan**
+- In plaats van altijd de lijst te tonen, een voorwaarde met `? :` (ternary operator):
+  `{dish.allergens.length > 0 ? dish.allergens.join(", ") : "geen"}`
+- `.length` geeft het **aantal** items in een lijst.
+
+**Getest**
+- Chocoladetaart → *Allergenen: Eieren, Gluten, Melk, Noten*. ✅
+- Fruitsalade en Cola → *Allergenen: geen*. ✅
+- Alle andere gerechten tonen nog steeds hun allergenen. ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- Eerst stond er `? 0 :`. Dan zou de Chocoladetaart *"Allergenen: 0"* tonen, en weet een gast met een notenallergie niet dat er noten in zitten. Het deel tussen `?` en `:` is wat je toont als de voorwaarde **waar** is.
+
+**Waarom zo?**
+- Een lege plek is verwarrend: een gast weet dan niet of er geen allergenen zijn of dat er iets mis is. *"geen"* is duidelijk. Dit hoort bij US-02 en de eis *"allergeneninformatie moet kloppen"*.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -148,5 +167,7 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [ ] Safa toevoegen als collaborator op GitHub
 - [ ] Mockups website (Safa) en mobiel (Beam)
 - [x] Menukaart tonen met gegevens uit `GET /api/menu`
-- [ ] "Geen allergenen" tonen als een gerecht geen allergenen heeft
+- [x] "geen" tonen als een gerecht geen allergenen heeft
+- [ ] Knop "+" om een gerecht aan de bestelling toe te voegen (US-03)
+- [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [ ] Bestellen, keukenscherm, betalen

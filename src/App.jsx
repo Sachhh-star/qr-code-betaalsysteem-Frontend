@@ -22,7 +22,8 @@ function App() {
                 <h3>{dish.name}</h3>
                 <p>{dish.description}</p>
                 <p>€ {dish.price}</p>
-                <p>Allergenen: {dish.allergens.join(", ")}</p>
+                {/* ✏️ STAP 4: als er GEEN allergenen zijn, toon dan "geen" */}
+                <p>Allergenen: {dish.allergens.length > 0 ? dish.allergens.join(", ") : "geen"}</p>
               </article>
             ))}
           </section>

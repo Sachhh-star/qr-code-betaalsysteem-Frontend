@@ -102,10 +102,51 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - `npm run dev` → `VITE v7.3.8 ready`. ✅
 - `http://localhost:5173` toont de startpagina van React + Vite. ✅
 
+### Stap 2 – Categorieën ophalen uit de API (4 december)
+**Gedaan**
+- De voorbeeldcode van Vite uit `src/App.jsx` gehaald en een eigen pagina gemaakt met `<main>` en `<h1>Menukaart</h1>`.
+- Met `useState([])` een **geheugen** voor de categorieën gemaakt.
+- Met `useEffect` + `fetch("http://127.0.0.1:8000/api/menu")` de data opgehaald, en met `.then(...)` in het geheugen gezet (`setCategories(json.data)`).
+- Met `categories.map(...)` voor elke categorie een kop getoond.
+
+**Getest**
+- De pagina toont: Voorgerecht, Hoofdgerecht, Nagerecht, Drinken. ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `useState` stond **buiten** het component → hooks moeten **binnen** de functie staan.
+- `json.categories` bestond niet → de API zet alles in **`data`**.
+- Zonder `[]` aan het eind van `useEffect` wordt de data **eindeloos** opnieuw opgehaald.
+- `categories.id` (de hele lijst) in plaats van `category.id` (één item).
+
+---
+
+### Stap 3 – Gerechten en allergenen tonen (5 december)
+**Gedaan**
+- Een `map` **binnen** een `map`: per categorie een `<section>`, en daarin per gerecht een `<article>` met naam, beschrijving, prijs en allergenen.
+- Allergenen getoond met `dish.allergens.join(", ")`.
+- Semantische HTML (`<main>`, `<section>`, `<article>`, `<h1>`–`<h3>`) voor betere toegankelijkheid.
+
+**Getest**
+- Alle 9 gerechten staan onder de goede categorie, met prijs. ✅
+- Allergenen zijn zichtbaar, bijvoorbeeld Chocoladetaart → *Eieren, Gluten, Melk, Noten*. ✅ (US-02)
+- Fruitsalade en Cola tonen nu alleen *"Allergenen:"* zonder tekst. ⚠️ Dit verbeteren we in de volgende stap.
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- De tweede `map` stond **naast** de eerste in plaats van **erin** → `category is not defined`. Een variabele bestaat alleen **binnen** zijn eigen `map`.
+- Als de pagina leeg blijft: kijk met **F12 → Console** naar fouten. Vaak staat MySQL (MAMP) of `php artisan serve` uit.
+
+---
+
+## Opstarten (elke keer)
+1. **MAMP** → MySQL starten (groen)
+2. Backend: `php artisan serve`
+3. Frontend: `npm run dev`
+
 ---
 
 ## Nog te doen
 - [ ] Safa toevoegen als collaborator op GitHub
 - [ ] Mockups website (Safa) en mobiel (Beam)
-- [ ] Menukaart tonen met gegevens uit `GET /api/menu`
+- [x] Menukaart tonen met gegevens uit `GET /api/menu`
+- [ ] "Geen allergenen" tonen als een gerecht geen allergenen heeft
 - [ ] Bestellen, keukenscherm, betalen

@@ -14,7 +14,18 @@ function App() {
       <main>
         <h1>Menukaart</h1>
         {categories.map((category) => (
-          <h2 key={category.id}> {category.name}</h2>
+          <section key={category.id}>
+            <h2>{category.name}</h2>
+
+            {category.dishes.map((dish) => (
+              <article key={dish.id}>
+                <h3>{dish.name}</h3>
+                <p>{dish.description}</p>
+                <p>€ {dish.price}</p>
+                <p>Allergenen: {dish.allergens.join(", ")}</p>
+              </article>
+            ))}
+          </section>
         ))}
       </main>
     </>

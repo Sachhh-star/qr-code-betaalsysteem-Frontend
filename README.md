@@ -445,6 +445,30 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 17 – Beheer: QR-codes van de tafels (10 december)
+**Gedaan**
+- In `AdminPage.jsx`: de tafels ophalen met `GET /api/tables` (nieuw endpoint in de backend, alleen voor de beheerder).
+- Per tafel een knop **Toon QR-code**. De functie `showQr` haalt `GET /api/tables/{id}/qr` op met het token, leest het antwoord als **blob** en maakt er met `URL.createObjectURL` een tijdelijk adres van.
+- De QR-code wordt getoond met `<img alt="QR-code van tafel 1">` en kan gedownload worden met `<a download="tafel-1.svg">` (W3Schools: *HTML a download Attribute*).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Ingelogd als beheerder op `/beheer` | ✅ 10 knoppen "Toon QR-code" |
+| Tafel 1 → Toon QR-code | ✅ afbeelding geladen, link "Download QR-code tafel 1" (`tafel-1.svg`) |
+| Ingelogd als keuken op `/beheer` | ✅ geen tafels (de backend geeft 403) |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `const [qr, serQr]` in plaats van `setQr` → *"'setQr' is not defined"*. De set-functie heet altijd `set` + de naam van de state.
+- Zolang F6-G (het tonen) nog niet geschreven was, zei ESLint *"never used"* bij `tables`, `qr` en `showQr`.
+
+**Waarom zo?**
+- Een gewone `<img src="...">` kan geen token meesturen. Daarom eerst `fetch` met het token, dan `blob()` en `URL.createObjectURL`.
+- De lijst met tafels bevat geen `qr_token`: die staat alleen in de QR-afbeelding zelf.
+- `alt`-tekst bij de afbeelding: een schermlezer kan zo zeggen wat er te zien is (toegankelijkheid).
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -472,5 +496,5 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Keukenscherm: bestellingen en status aanpassen
 - [x] Keukenscherm realtime (Reverb)
 - [x] Beheer: uitverkocht aan/uit (`/beheer`)
-- [ ] Beheer: QR-codes van de tafels
+- [x] Beheer: QR-codes van de tafels bekijken en downloaden
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

@@ -255,6 +255,57 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 9 – De tafel uit de QR-code (9 december)
+**Gedaan**
+- `npm install react-router`
+- In `main.jsx` een router: `/tafel/:qrToken` toont de menukaart (`App`), elke andere URL toont *"Scan de QR-code op je tafel"*.
+- In `App.jsx`: `useParams()` haalt de `qrToken` uit de URL. Een tweede `useEffect` vraagt `GET /api/tables/{qrToken}` op en toont **"Tafel 1"**.
+- Bij een onbekende code (404) een foutmelding met `role="alert"`, zodat een schermlezer hem meteen voorleest.
+
+**Getest**
+| URL | Resultaat |
+|---|---|
+| `/tafel/N5p7...` (tafel 1) | ✅ "Tafel 1" + menu |
+| `/tafel/nep123` | ✅ "Deze QR-code is niet geldig. Vraag de bediening om hulp." |
+| `/` | ✅ "Scan de QR-code op je tafel" |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- De router stond eerst **in** `App.jsx`. Hij moet **boven** `App` staan (in `main.jsx`), want de router kiest welke component getoond wordt.
+- De imports stonden twee keer in `App.jsx` → *"Identifier 'useState' has already been declared"* en een witte pagina. Na het plakken altijd kijken of het er al stond.
+
+**Waarom zo?**
+- `fetch` geeft **geen** fout bij een 404. Daarom controleren we `response.ok` en gooien we zelf een fout (`throw`), zodat `.catch` hem opvangt.
+- `[qrToken]` in `useEffect`: de tafel wordt opnieuw opgehaald als de code in de URL verandert. Het menu (`[]`) is voor iedereen hetzelfde, dat hoeft maar één keer.
+
+---
+
+### Stap 10 – Ongeldige QR-code en uitverkochte gerechten (10 december)
+**Gedaan**
+- **Vroege return:** bij een ongeldige QR-code (`tableError`) toont `App` alleen de foutmelding, zonder menu.
+- **Uitverkocht** (US-10): een gerecht met `is_available: false` krijgt de klasse `uitverkocht` (`opacity: 0.5` in `index.css`), de tekst **"Uitverkocht"** en **geen** +-knop.
+- Gebruikt (W3Schools → *React Conditional Rendering* en *React CSS Styling*): `if` + `return`, ternary `? :` in `className`, en `&&` met `!`.
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| `/tafel/nep123` | ✅ alleen de foutmelding, geen menu |
+| Cola op `is_available: false` gezet | ✅ alleen Cola grijs, met "Uitverkocht", zonder + |
+| Alle andere gerechten | ✅ normaal, met + |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `className="uitverkocht"` (vaste tekst) maakt **elk** gerecht grijs. Er moet een **keuze** in: `className={dish.is_available ? "" : "uitverkocht"}`.
+- `className={() => addToOrder(dish)}`: een `className` is een **tekst** (naam van een CSS-klasse), geen functie.
+- Bij het weghalen van een marker ging `<h3>{dish.name}</h3>` per ongeluk mee → de naam van het gerecht was weg.
+- `App.css` wordt nergens geladen; de stijl staat daarom in `index.css`.
+- Een ternary over meerdere regels is lastig. Twee regels met `&&` (`{dish.is_available && ...}` en `{!dish.is_available && ...}`) is makkelijker te lezen.
+
+**Waarom zo?**
+- Een vroege `return` mag pas **na** alle `useState`/`useEffect` (regel van React).
+- Niet alleen grijs, maar ook de **tekst** "Uitverkocht": iemand die kleuren slecht ziet of een schermlezer gebruikt, weet het dan ook (toegankelijkheid).
+- De backend weigert een uitverkocht gerecht ook nog (422). De frontend is alleen gemak voor de gast; de echte controle zit in de backend.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -272,6 +323,8 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Toegankelijke knoppen (schermlezer zegt welk gerecht)
 - [x] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
 - [x] Knop "–" om een gerecht weer uit de bestelling te halen
+- [x] Tafel uit de QR-code halen (`/tafel/:qrToken`)
 - [ ] Bestelling versturen naar de backend (`POST /api/orders`)
-- [ ] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
+- [x] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
+- [x] Geen menu bij een ongeldige QR-code
 - [ ] Bestellen, keukenscherm, betalen

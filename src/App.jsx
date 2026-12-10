@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
+import { useParams } from "react-router";
 
 function App() {
   const [categories, setCategories] = useState([]);
   const [order, setOrder] = useState([]);
+  const { qrToken } = useParams();
+  const [table, setTable] = useState(null);
+  const [tableError, setTableError] = useState(false);
 
   function addToOrder(dish) {
     setOrder([...order, dish]);
@@ -28,16 +32,39 @@ function App() {
       .then((json) => setCategories(json.data));
   }, []);
 
+  useEffect(() => {
+    fetch(`http://127.0.0.1:8000/api/tables/${qrToken}`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Onbekende tafel");
+        return response.json();
+      })
+      .then((json) => setTable(json.data))
+      .catch(() => setTableError(true));
+  }, [qrToken]);
+
+  if (tableError) {
+    return (
+      <main>
+        <h1>Menukaart</h1>
+        <p role="alert">Deze QR-code is niet geldig</p>
+      </main>
+    );
+  }
+
   return (
     <>
       <main>
         <h1>Menukaart</h1>
+        {table && <p>Tafel {table.number}</p>}
         {categories.map((category) => (
           <section key={category.id}>
             <h2>{category.name}</h2>
 
             {category.dishes.map((dish) => (
-              <article key={dish.id}>
+              <article
+                key={dish.id}
+                className={dish.is_available ? "" : "uitverkocht"}
+              >
                 <h3>{dish.name}</h3>
                 <p>{dish.description}</p>
                 <p>€ {dish.price}</p>
@@ -47,12 +74,19 @@ function App() {
                     ? dish.allergens.join(", ")
                     : "geen"}
                 </p>
-                <button
-                  aria-label={`${dish.name} toevoegen`}
-                  onClick={() => addToOrder(dish)}
-                >
-                  +
-                </button>
+                {dish.is_available && (
+                  <button
+                    aria-label={`${dish.name} toevoegen`}
+                    onClick={() => addToOrder(dish)}
+                  >
+                    +
+                  </button>
+                )}
+                {!dish.is_available && (
+                  <p>
+                    <strong>Uitverkocht</strong>
+                  </p>
+                )}
               </article>
             ))}
           </section>

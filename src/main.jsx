@@ -1,16 +1,18 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { BrowserRouter, Routes, Route } from 'react-router'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+import { BrowserRouter, Routes, Route } from "react-router";
+import PaidPage from "./PaidPage.jsx";
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
         <Route path="/tafel/:qrToken" element={<App />} />
+        <Route path="/betaald" element={<PaidPage />} />
         <Route path="*" element={<p>Scan de QR-code op je tafel</p>} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
-)
+);

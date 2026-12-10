@@ -332,6 +332,28 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 12 – Betalen met Stripe (10 december)
+**Gedaan**
+- Functie `payOrder`: `POST /api/orders/{id}/checkout` met de `qr_token`. De backend geeft een Stripe-link terug en `window.location.href` stuurt de gast naar de betaalpagina van Stripe (testmodus / Sandbox).
+- Knop **Betalen** verschijnt pas als de bestelling verstuurd is (`placedOrder && ...`).
+- Nieuwe component `PaidPage.jsx` op de route `/betaald`: leest `session_id` met `useSearchParams` en vraagt `GET /api/payments/verify` of er echt betaald is.
+- In `main.jsx` de route `/betaald`; de route `*` staat als laatste.
+- W3Schools: *JS Window Location* en *React Components* (component in een eigen bestand, `export default` / `import`).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Bestellen → Betalen → Stripe → testkaart `4242 4242 4242 4242` → Pay | ✅ terug op `/betaald`: "Bedankt! Je hebt betaald" (bestelling 15, € 5.50, in de database `betaald`) |
+| Oude betaalde sessie openen op `/betaald` | ✅ "Bedankt! Je hebt betaald", bestelnummer 6, € 6.50 |
+| Zelf `/betaald?session_id=nep` openen | ✅ geen "Bedankt" (de backend geeft 404) |
+
+**Waarom zo?**
+- **`useParams`** leest een stuk **in het pad** (`/tafel/:qrToken`). **`useSearchParams`** leest wat **na het `?`** staat (`?session_id=...`, gemaakt door Stripe).
+- Iedereen kan zelf `/betaald` typen. Daarom vraagt de pagina het aan de backend, en de backend vraagt het aan Stripe.
+- De route `*` ("alle andere pagina's") zet je als laatste, net als `else` aan het eind van een `if`.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -353,4 +375,8 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Bestelling versturen naar de backend (`POST /api/orders`)
 - [x] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [x] Geen menu bij een ongeldige QR-code
-- [ ] Bestellen, keukenscherm, betalen
+- [x] Betalen met Stripe (testmodus) en pagina `/betaald`
+- [ ] Inloggen voor personeel
+- [ ] Keukenscherm (realtime)
+- [ ] Beheer: uitverkocht en QR-codes
+- [ ] Styling volgens de mockups (mobile-first, toegankelijk)

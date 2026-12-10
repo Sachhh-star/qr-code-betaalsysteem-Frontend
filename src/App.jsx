@@ -28,8 +28,27 @@ function App() {
   const allDishes = categories.flatMap((category) => category.dishes);
   const orderedDishes = allDishes.filter((dish) => countInOrder(dish) > 0);
 
+  function payOrder() {
+    fetch(`http://127.0.0.1:8000/api/orders/${placedOrder.id}/checkout`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ qr_token: qrToken }),
+    })
+      .then((response) => response.json())
+      .then((json) => {
+        if (json.data) {
+          window.location.href = json.data.checkout_url;
+        } else {
+          setOrderError(json.message);
+        }
+      });
+  }
+
   function sendOrder() {
-    const items = orderedDishes.map((dish) => ({  
+    const items = orderedDishes.map((dish) => ({
       dish_id: dish.id,
       quantity: countInOrder(dish),
     }));
@@ -151,10 +170,11 @@ function App() {
         {orderError && <p role="alert">{orderError}</p>}
         {placedOrder && (
           <p role="status">
-            Je bestelling is verstuurd! Bestelnummer {placedOrder.id}, totaal
-            € {placedOrder.total_price}
+            Je bestelling is verstuurd! Bestelnummer {placedOrder.id}, totaal €{" "}
+            {placedOrder.total_price}
           </p>
         )}
+        {placedOrder && <button onClick={payOrder}>Betalen</button>}
       </main>
     </>
   );

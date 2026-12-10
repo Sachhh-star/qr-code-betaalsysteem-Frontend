@@ -354,6 +354,28 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 13 – Inloggen voor personeel (10 december)
+**Gedaan**
+- Nieuwe component `LoginPage.jsx` op de route `/login`.
+- Formulier met `value` + `onChange` (W3Schools: *React Forms*), `onSubmit` met `event.preventDefault()`.
+- `POST /api/login` → gelukt: `token` en `role` bewaren met `localStorage.setItem` (W3Schools: *Web Storage API*) en met `useNavigate` naar `/keuken`. Fout: de melding van de backend tonen.
+- Toegankelijk: elk vakje heeft een `<label htmlFor>`; Nederlandse teksten; foutmelding met `role="alert"`.
+- Geen link *"Don't have an account?"* (staat wel in de mockup): personeel maakt zelf geen account, dat doet de beheerder (US-13).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| `keuken@example.com` + `password` | ✅ doorgestuurd naar `/keuken` (die pagina komt in stap 14) |
+| Fout wachtwoord | ✅ "Onjuiste inloggegevens." |
+
+**Waarom zo?**
+- Het **token** is het toegangspasje voor de beveiligde API-routes (`auth:sanctum`). Het keukenscherm stuurt het mee als `Authorization: Bearer ...`.
+- `event.preventDefault()`: zonder dit herlaadt de browser de pagina bij het versturen van een formulier, en dan is alles weg.
+- De backend laat maar 5 pogingen per minuut toe (`throttle:5,1`), tegen het raden van wachtwoorden.
+- Let op: `localStorage` kan door JavaScript op de pagina gelezen worden. Daarom is bescherming tegen **XSS** belangrijk (React zet tekst altijd veilig op het scherm).
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -376,7 +398,7 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [x] Geen menu bij een ongeldige QR-code
 - [x] Betalen met Stripe (testmodus) en pagina `/betaald`
-- [ ] Inloggen voor personeel
+- [x] Inloggen voor personeel (`/login`)
 - [ ] Keukenscherm (realtime)
 - [ ] Beheer: uitverkocht en QR-codes
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

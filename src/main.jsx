@@ -4,6 +4,7 @@ import "./index.css";
 import App from "./App.jsx";
 import { BrowserRouter, Routes, Route } from "react-router";
 import PaidPage from "./PaidPage.jsx";
+import LoginPage from "./LoginPage.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -11,6 +12,7 @@ createRoot(document.getElementById("root")).render(
       <Routes>
         <Route path="/tafel/:qrToken" element={<App />} />
         <Route path="/betaald" element={<PaidPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<p>Scan de QR-code op je tafel</p>} />
       </Routes>
     </BrowserRouter>

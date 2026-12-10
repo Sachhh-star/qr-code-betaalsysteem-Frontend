@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
+import echo from "./echo";
 
 const nextStatus = {
   nieuw: "in_bereiding",
@@ -35,6 +36,13 @@ function KitchenPage() {
         }
       });
   }, [token, refresh]);
+
+useEffect(() => {
+    echo.channel("kitchen").listen(".order.changed", () =>{
+        setRefresh((oud) => oud + 1);
+    });
+    return () => echo.leave("kitchen");  
+}, []);
 
   function changeStatus(order) {
     fetch(`http://127.0.0.1:8000/api/orders/${order.id}`, {

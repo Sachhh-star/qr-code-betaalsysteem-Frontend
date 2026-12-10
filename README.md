@@ -399,10 +399,36 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 15 – Keukenscherm realtime met Reverb (10 december)
+**Gedaan**
+- `npm install laravel-echo pusher-js`
+- `.env` met `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST` en `VITE_REVERB_PORT` (de key komt uit `backend/.env`). `.env.example` met een lege key; `.env` staat in `.gitignore`.
+- `src/echo.js`: één verbinding met Reverb (`new Echo({ broadcaster: "reverb", ... })`).
+- In `KitchenPage.jsx` een tweede `useEffect`: luistert op kanaal `kitchen` naar `.order.changed` en doet dan `setRefresh((oud) => oud + 1)`. Bij het verlaten van de pagina: `echo.leave("kitchen")` (W3Schools: *React useEffect → Effect Cleanup*).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Keukenscherm open, in een ander tabblad een bestelling geplaatst | ✅ de nieuwe bestelling (18) verschijnt **zonder F5** |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- De marker in `.gitignore` begon met `#`: dat is een opmerking, dus `.env` werd niet genegeerd. Er moet echt `.env` staan.
+- `echo.leave("kichen")`: typfout. Een kanaalnaam moet precies kloppen.
+- Na het maken van `.env` moet `npm run dev` opnieuw gestart worden; Vite leest `.env` alleen bij het starten.
+
+**Waarom zo?**
+- Een **WebSocket** houdt de verbinding open, zodat de **server zelf** een bericht kan sturen. Een gewone `fetch` moet steeds opnieuw vragen.
+- Alleen variabelen die met `VITE_` beginnen kan React lezen. De `REVERB_APP_SECRET` blijft alleen in de backend.
+- `(oud) => oud + 1`: de luisteraar wordt één keer gemaakt. Met `refresh + 1` zou hij altijd de oude waarde (0) onthouden.
+- Het event stuurt alleen `id` en `status` (geen gegevens van de gast); de keuken haalt de details zelf op met het token.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
-3. Frontend: `npm run dev`
+3. Reverb (in de backend-map): `php artisan reverb:start --debug`
+4. Frontend: `npm run dev`
 
 ---
 
@@ -423,6 +449,6 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Betalen met Stripe (testmodus) en pagina `/betaald`
 - [x] Inloggen voor personeel (`/login`)
 - [x] Keukenscherm: bestellingen en status aanpassen
-- [ ] Keukenscherm realtime (Reverb)
+- [x] Keukenscherm realtime (Reverb)
 - [ ] Beheer: uitverkocht en QR-codes
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

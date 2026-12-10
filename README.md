@@ -306,6 +306,32 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 11 – De bestelling versturen (10 december)
+**Gedaan**
+- 2 nieuwe states: `placedOrder` (de verstuurde bestelling) en `orderError` (de foutmelding).
+- Functie `sendOrder`: maakt van het mandje een lijst `items` met `{ dish_id, quantity }` en stuurt die met `fetch` (`method: "POST"`, `JSON.stringify`) naar `POST /api/orders`, samen met de `qr_token` uit de URL.
+- Gelukt (`json.data`) → bevestiging met bestelnummer en totaal, mandje leeg. Mislukt → de melding van de backend (`json.message`).
+- Knop **Bestellen** met `onClick={sendOrder}` en `disabled` als het mandje leeg is.
+- W3Schools: *React Events* (`onClick`) en *JS Fetch API* (`POST`).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Leeg mandje | ✅ knop Bestellen is uit |
+| 1x Cola + 1x Witte wijn → Bestellen | ✅ bestelling 7 in de database, status `nieuw`, € 8.50 |
+| Cola in het mandje, daarna Cola op uitverkocht gezet, dan Bestellen | ✅ "Cola is uitverkocht." en geen nieuwe bestelling |
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `const item = ...` maar `items: items` in de body → *"'items' is not defined"*. Eén letter verschil is een andere variabele.
+- Bij de test zette ik de Cola te vroeg terug op beschikbaar. De volgorde van een test is belangrijk: eerst de situatie maken, dan klikken, dan pas terugzetten.
+
+**Waarom zo?**
+- `onClick={sendOrder}` zonder `()`: je geeft de functie aan de knop. Met `()` zou hij meteen bij het laden draaien.
+- We sturen **geen prijs** mee: de backend haalt de prijs zelf uit de database.
+- De pagina kan oud zijn (gerecht net op). De backend controleert het opnieuw, dus de gast kan nooit iets bestellen wat op is.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -324,7 +350,7 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Overzicht van de bestelling met aantal per gerecht (bijv. 2x Pizza)
 - [x] Knop "–" om een gerecht weer uit de bestelling te halen
 - [x] Tafel uit de QR-code halen (`/tafel/:qrToken`)
-- [ ] Bestelling versturen naar de backend (`POST /api/orders`)
+- [x] Bestelling versturen naar de backend (`POST /api/orders`)
 - [x] Uitverkochte gerechten grijs tonen zonder "+"-knop (US-10)
 - [x] Geen menu bij een ongeldige QR-code
 - [ ] Bestellen, keukenscherm, betalen

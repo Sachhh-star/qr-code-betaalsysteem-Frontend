@@ -7,6 +7,8 @@ function App() {
   const { qrToken } = useParams();
   const [table, setTable] = useState(null);
   const [tableError, setTableError] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
+  const [orderError, setOrderError] = useState("");
 
   function addToOrder(dish) {
     setOrder([...order, dish]);
@@ -25,6 +27,32 @@ function App() {
 
   const allDishes = categories.flatMap((category) => category.dishes);
   const orderedDishes = allDishes.filter((dish) => countInOrder(dish) > 0);
+
+  function sendOrder() {
+    const items = orderedDishes.map((dish) => ({  
+      dish_id: dish.id,
+      quantity: countInOrder(dish),
+    }));
+
+    fetch("http://127.0.0.1:8000/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ qr_token: qrToken, items: items }),
+    })
+      .then((response) => response.json())
+      .then((json) => {
+        if (json.data) {
+          setPlacedOrder(json.data);
+          setOrder([]);
+          setOrderError("");
+        } else {
+          setOrderError(json.message);
+        }
+      });
+  }
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/menu")
@@ -117,6 +145,16 @@ function App() {
         </section>
         <p>In je bestelling: {order.length} gerechten</p>
         <p>Totaal: € {total.toFixed(2)}</p>
+        <button onClick={sendOrder} disabled={order.length === 0}>
+          Bestellen
+        </button>
+        {orderError && <p role="alert">{orderError}</p>}
+        {placedOrder && (
+          <p role="status">
+            Je bestelling is verstuurd! Bestelnummer {placedOrder.id}, totaal
+            € {placedOrder.total_price}
+          </p>
+        )}
       </main>
     </>
   );

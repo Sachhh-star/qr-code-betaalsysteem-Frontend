@@ -424,6 +424,27 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 16 – Beheer: uitverkocht aan/uit (10 december)
+**Gedaan**
+- Nieuwe component `AdminPage.jsx` op de route `/beheer`.
+- Haalt het menu op (`GET /api/menu`) en toont per gerecht "beschikbaar" of "uitverkocht" met een knop.
+- De knop stuurt `PATCH /api/dishes/{id}` met het token en `is_available: !dish.is_available` (W3Schools: *JS Logical Operators → NOT*). Daarna `refresh` + 1 → verse lijst.
+- `LoginPage.jsx`: na het inloggen gaat de **beheerder** naar `/beheer`, de rest naar `/keuken` (`if / else` op `json.user.role`).
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Inloggen als beheerder | ✅ naar `/beheer` |
+| Cola: "Zet op uitverkocht" | ✅ "Cola: uitverkocht", knop wordt "Weer beschikbaar" |
+| Gastmenu na F5 | ✅ Cola grijs met "Uitverkocht" |
+
+**Waarom zo?**
+- `!` draait een waarde om, net als een lichtknop: `!true` is `false`. Zo werkt één knop voor aan én uit.
+- Het menu is openbaar (geen token nodig), maar iets **aanpassen** mag alleen ingelogd personeel (anders 401).
+- Nu hoeft het personeel geen PowerShell meer te gebruiken.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -450,5 +471,6 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Inloggen voor personeel (`/login`)
 - [x] Keukenscherm: bestellingen en status aanpassen
 - [x] Keukenscherm realtime (Reverb)
-- [ ] Beheer: uitverkocht en QR-codes
+- [x] Beheer: uitverkocht aan/uit (`/beheer`)
+- [ ] Beheer: QR-codes van de tafels
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

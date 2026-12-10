@@ -23,7 +23,11 @@ function LoginPage() {
         if (json.token) {
           localStorage.setItem("token", json.token);
           localStorage.setItem("role", json.user.role);
-          navigate("/keuken");
+          if (json.user.role === "beheerder") {
+            navigate("/beheer");
+          } else {
+            navigate("/keuken");
+          }
         } else {
           setError(json.message);
         }

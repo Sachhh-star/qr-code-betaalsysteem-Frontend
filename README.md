@@ -376,6 +376,29 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 14 – Keukenscherm (10 december)
+**Gedaan**
+- Nieuwe component `KitchenPage.jsx` op de route `/keuken`.
+- `GET /api/orders` met het token uit `localStorage` in de header `Authorization: Bearer ...`.
+- Per bestelling: tafel, bestelnummer, status, gerechten met aantal, opmerking en **allergenen**.
+- Knop om de status een stap verder te zetten met `PATCH /api/orders/{id}`. Twee objecten als "woordenboek" (W3Schools: *JS Objects*): `nextStatus` (huidige → volgende status) en `buttonText` (tekst op de knop).
+- Na het aanpassen wordt `refresh` + 1 gedaan; de `useEffect` heeft `[token, refresh]` en haalt dan een verse lijst op.
+- Geen token of verlopen token → de melding van de backend met een link naar `/login`.
+
+**Getest**
+| Test | Resultaat |
+|---|---|
+| Inloggen als keuken → `/keuken` | ✅ alle open bestellingen met allergenen |
+| Bestelling 6: Start bereiding | ✅ status `in_bereiding`, knop wordt "Klaar" |
+| Bestelling 4: Klaar → Uitgeserveerd | ✅ verdwijnt van het scherm (backend stuurt geen uitgeserveerde bestellingen) |
+
+**Waarom zo?**
+- `nextStatus["in_bereiding"]` geeft `"klaar"`: je zoekt de sleutel links op en krijgt de waarde rechts, net als in een woordenboek.
+- Een `refresh`-teller in de `[ ]` van `useEffect` is een simpele manier om opnieuw te laden, zonder een extra functie.
+- De kok moet de allergenen zien: dat is een eis van de opdracht.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -399,6 +422,7 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Geen menu bij een ongeldige QR-code
 - [x] Betalen met Stripe (testmodus) en pagina `/betaald`
 - [x] Inloggen voor personeel (`/login`)
-- [ ] Keukenscherm (realtime)
+- [x] Keukenscherm: bestellingen en status aanpassen
+- [ ] Keukenscherm realtime (Reverb)
 - [ ] Beheer: uitverkocht en QR-codes
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

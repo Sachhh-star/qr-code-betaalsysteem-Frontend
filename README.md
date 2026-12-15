@@ -493,6 +493,38 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 19 – Styling: basisstijl en gerechten (15 december)
+**Gedaan**
+- `index.css`: de voorbeeld-CSS van Vite vervangen door een eigen stijl (letters van 18px, maximaal 600px breed).
+- `App.jsx`: elk gerecht heeft `className="kaart"`, uitverkocht is `"kaart uitverkocht"` (2 classes). Allergenen hebben de class `allergenen`.
+- Volgens de mockup: witte pagina, zwarte kop met ronde hoeken (`kop`), rode "Tafel 1" (`tafel`), prijs in een zwart vakje (`prijs`) en een lijn tussen de gerechten.
+
+**Getest**
+- Gastpagina op telefoonformaat (390px) naast de mockup gelegd ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- De eerste versie had een zwarte achtergrond en leek niet op de mockup (wit, met een zwarte kop). Leg de mockup naast de pagina voordat je gaat stylen.
+
+**Waarom zo?**
+- Kleurcodes staan direct in de CSS (geen variabelen), omdat dat voor mij makkelijker te lezen is.
+
+---
+
+### Stap 20 – Logo, categorieknoppen en "Je bestelling" (15 december)
+**Gedaan**
+- Logo in `src/assets/logo.png`, geïmporteerd in `App.jsx` en rond gemaakt met `border-radius: 50%`.
+- Categorieknoppen: de state `activeCategory` bewaart de id van de gekozen categorie. Met `filter` en `map` toon ik alleen die categorie. De gekozen knop heeft de class `actief` (oranje).
+- "Je bestelling" staat in een vak met ronde hoeken (`bestelling`), met het totaal eronder (`totaal`) en een brede knop (`breed`).
+
+**Getest**
+- Alle 4 de knoppen aangeklikt: elke knop toont alleen de gerechten van die categorie ✅
+- 2x Tomatensoep toegevoegd: totaal € 13.00. Bij een lege bestelling is de knop Bestellen grijs ✅
+
+**Waarom zo?**
+- De knoppen komen uit de API. Verandert de database, dan veranderen de knoppen vanzelf mee.
+
+---
+
 ## Demo op de telefoon (checklist)
 1. Telefoon: **persoonlijke hotspot** aan. Laptop: verbinden met die hotspot (niet met eduroam).
 2. Windows: dit netwerk op **Privénetwerk** zetten.

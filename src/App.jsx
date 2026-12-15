@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import { API_URL } from "./api.js";
+import logo from "./assets/logo.png";
 
 function App() {
   const [categories, setCategories] = useState([]);
@@ -10,6 +11,7 @@ function App() {
   const [tableError, setTableError] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
   const [orderError, setOrderError] = useState("");
+  const [activeCategory, setActiveCategory] = useState(null);
 
   function addToOrder(dish) {
     setOrder([...order, dish]);
@@ -30,7 +32,7 @@ function App() {
   const orderedDishes = allDishes.filter((dish) => countInOrder(dish) > 0);
 
   function payOrder() {
-    fetch( `${API_URL}/api/orders/${placedOrder.id}/checkout`, {
+    fetch(`${API_URL}/api/orders/${placedOrder.id}/checkout`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,11 +79,14 @@ function App() {
   useEffect(() => {
     fetch(API_URL + "/api/menu")
       .then((response) => response.json())
-      .then((json) => setCategories(json.data));
+      .then((json) => {
+        setCategories(json.data);
+        setActiveCategory(json.data[0].id);
+      });
   }, []);
 
   useEffect(() => {
-    fetch( `${API_URL}/api/tables/${qrToken}`)
+    fetch(`${API_URL}/api/tables/${qrToken}`)
       .then((response) => {
         if (!response.ok) throw new Error("Onbekende tafel");
         return response.json();
@@ -102,45 +107,61 @@ function App() {
   return (
     <>
       <main>
-        <h1>Menukaart</h1>
-        {table && <p>Tafel {table.number}</p>}
-        {categories.map((category) => (
-          <section key={category.id}>
-            <h2>{category.name}</h2>
+        <header className="kop">
+          <img className="logo" src={logo} alt="Logo van Yummy Food" />
+          <h1>Menukaart</h1>
+        </header>
+        {table && <p className="tafel">Tafel {table.number}</p>}
+        <nav className="categorieen">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              className={category.id === activeCategory ? "actief" : ""}
+              onClick={() => setActiveCategory(category.id)}
+            >
+              {category.name}
+            </button>
+          ))}
+        </nav>
+        {categories
+          .filter((category) => category.id === activeCategory)
+          .map((category) => (
+            <section key={category.id}>
+              <h2>{category.name}</h2>
 
-            {category.dishes.map((dish) => (
-              <article
-                key={dish.id}
-                className={dish.is_available ? "" : "uitverkocht"}
-              >
-                <h3>{dish.name}</h3>
-                <p>{dish.description}</p>
-                <p>€ {dish.price}</p>
-                <p>
-                  Allergenen:{" "}
-                  {dish.allergens.length > 0
-                    ? dish.allergens.join(", ")
-                    : "geen"}
-                </p>
-                {dish.is_available && (
-                  <button
-                    aria-label={`${dish.name} toevoegen`}
-                    onClick={() => addToOrder(dish)}
-                  >
-                    +
-                  </button>
-                )}
-                {!dish.is_available && (
-                  <p>
-                    <strong>Uitverkocht</strong>
+              {category.dishes.map((dish) => (
+                <article
+                  key={dish.id}
+                  className={dish.is_available ? "kaart" : "kaart uitverkocht"}
+                >
+                  <h3>{dish.name}</h3>
+                  <p>{dish.description}</p>
+                  <p className="prijs">€ {dish.price}</p>
+                  <p className="allergenen">
+                    Allergenen:{" "}
+                    {dish.allergens.length > 0
+                      ? dish.allergens.join(", ")
+                      : "geen"}
                   </p>
-                )}
-              </article>
-            ))}
-          </section>
-        ))}
+                  {dish.is_available && (
+                    <button
+                      aria-label={`${dish.name} toevoegen`}
+                      onClick={() => addToOrder(dish)}
+                    >
+                      +
+                    </button>
+                  )}
+                  {!dish.is_available && (
+                    <p>
+                      <strong>Uitverkocht</strong>
+                    </p>
+                  )}
+                </article>
+              ))}
+            </section>
+          ))}
 
-        <section>
+        <section className="bestelling">
           <h2>Je bestelling</h2>
           <ul>
             {orderedDishes.map((dish) => (
@@ -162,10 +183,9 @@ function App() {
               </li>
             ))}
           </ul>
+          <p className="totaal">Totaal: € {total.toFixed(2)}</p>
         </section>
-        <p>In je bestelling: {order.length} gerechten</p>
-        <p>Totaal: € {total.toFixed(2)}</p>
-        <button onClick={sendOrder} disabled={order.length === 0}>
+        <button className="breed" onClick={sendOrder} disabled={order.length === 0}>
           Bestellen
         </button>
         {orderError && <p role="alert">{orderError}</p>}
@@ -175,7 +195,7 @@ function App() {
             {placedOrder.total_price}
           </p>
         )}
-        {placedOrder && <button onClick={payOrder}>Betalen</button>}
+        {placedOrder && <button className="breed" onClick={payOrder}>Betalen</button>}
       </main>
     </>
   );

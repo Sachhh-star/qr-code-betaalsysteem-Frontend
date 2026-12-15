@@ -12,6 +12,7 @@ function App() {
   const [placedOrder, setPlacedOrder] = useState(null);
   const [orderError, setOrderError] = useState("");
   const [activeCategory, setActiveCategory] = useState(null);
+  const [payAtCashier, setPayAtCashier] = useState(false);
 
   function addToOrder(dish) {
     setOrder([...order, dish]);
@@ -106,7 +107,7 @@ function App() {
 
   return (
     <>
-      <main>
+      <main className="gast">
         <header className="kop">
           <img className="logo" src={logo} alt="Logo van Yummy Food" />
           <h1>Menukaart</h1>
@@ -185,17 +186,34 @@ function App() {
           </ul>
           <p className="totaal">Totaal: € {total.toFixed(2)}</p>
         </section>
-        <button className="breed" onClick={sendOrder} disabled={order.length === 0}>
+        <button
+          className="breed"
+          onClick={sendOrder}
+          disabled={order.length === 0}
+        >
           Bestellen
         </button>
+
         {orderError && <p role="alert">{orderError}</p>}
+
         {placedOrder && (
           <p role="status">
-            Je bestelling is verstuurd! Bestelnummer {placedOrder.id}, totaal €{" "}
-            {placedOrder.total_price}
+            Je bestelling is verstuurd! Bestelnummer {placedOrder.id}, totaal €{Number(placedOrder.total_price).toFixed(2)}
           </p>
         )}
-        {placedOrder && <button className="breed" onClick={payOrder}>Betalen</button>}
+        {placedOrder && (
+          <button className="breed" onClick={payOrder}>
+            Nu betalen
+          </button>
+        )}
+        {placedOrder && (
+          <button className="breed" onClick={() => setPayAtCashier(true)}>
+            Betaal bij de kassa € {Number(placedOrder.total_price).toFixed(2)}
+          </button>
+        )}
+        {payAtCashier && (
+          <p>Je kunt betalen bij de kassa. Noem daar je tafelnummer.</p>
+        )}
       </main>
     </>
   );

@@ -525,6 +525,26 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 21 – Extra keuze: betaal bij de kassa (15 december)
+**Gedaan**
+- Na het bestellen ziet de gast 2 knoppen: **Nu betalen** (Stripe, testmodus) en **Betaal bij de kassa**.
+- De state `payAtCashier` onthoudt of de gast de kassa koos. Alleen dan verschijnt de melding.
+
+**Getest**
+- Lege bestelling: geen betaalknoppen ✅
+- Na Bestellen: 2 knoppen, nog geen melding ✅
+- Na klik op Betaal bij de kassa: de melding verschijnt ✅
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- Witte pagina: `placedOrder.total_price` gelezen terwijl `placedOrder` nog `null` was. Oplossing: eerst `placedOrder &&`.
+- `setPayAtCashier &&` in plaats van `payAtCashier &&`: de functie bestaat altijd, dus de melding stond er altijd.
+
+**Waarom zo?**
+- Stripe blijft, want de opdracht vraagt om Mollie of Stripe.
+- `payAtCashier` is de waarde (lezen), `setPayAtCashier` is de functie (veranderen).
+
+---
+
 ## Demo op de telefoon (checklist)
 1. Telefoon: **persoonlijke hotspot** aan. Laptop: verbinden met die hotspot (niet met eduroam).
 2. Windows: dit netwerk op **Privénetwerk** zetten.

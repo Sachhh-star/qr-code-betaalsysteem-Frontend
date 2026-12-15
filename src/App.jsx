@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
+import { API_URL } from "./api.js";
 
 function App() {
   const [categories, setCategories] = useState([]);
@@ -29,7 +30,7 @@ function App() {
   const orderedDishes = allDishes.filter((dish) => countInOrder(dish) > 0);
 
   function payOrder() {
-    fetch(`http://127.0.0.1:8000/api/orders/${placedOrder.id}/checkout`, {
+    fetch( `${API_URL}/api/orders/${placedOrder.id}/checkout`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -53,7 +54,7 @@ function App() {
       quantity: countInOrder(dish),
     }));
 
-    fetch("http://127.0.0.1:8000/api/orders", {
+    fetch(API_URL + "/api/orders", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -74,13 +75,13 @@ function App() {
   }
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/menu")
+    fetch(API_URL + "/api/menu")
       .then((response) => response.json())
       .then((json) => setCategories(json.data));
   }, []);
 
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/tables/${qrToken}`)
+    fetch( `${API_URL}/api/tables/${qrToken}`)
       .then((response) => {
         if (!response.ok) throw new Error("Onbekende tafel");
         return response.json();

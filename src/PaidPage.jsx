@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
+import { API_URL } from "./api.js";
+
 
 function PaidPage() {
   const [searchParams] = useSearchParams();
@@ -7,7 +9,7 @@ function PaidPage() {
   const [payment, setPayment] = useState(null);
 
   useEffect(() => {
-    fetch(`http://127.0.0.1:8000/api/payments/verify?session_id=${sessionId}`)
+    fetch( `${API_URL}/api/payments/verify?session_id=${sessionId}`)
       .then((response) => response.json())
       .then((json) => setPayment(json.data));
   }, [sessionId]);

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
+import { API_URL } from "./api.js";
 
 function AdminPage() {
   const [categories, setCategories] = useState([]);
@@ -10,13 +11,13 @@ function AdminPage() {
   const [qr, setQr] = useState(null); 
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/menu")
+    fetch(API_URL + "/api/menu")
       .then((response) => response.json())
       .then((json) => setCategories(json.data));
   }, [refresh]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/tables", {
+    fetch(API_URL + "/api/tables", {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
@@ -31,7 +32,7 @@ function AdminPage() {
   }, [token]);
 
   function showQr(table) {
-    fetch(`http://127.0.0.1:8000/api/tables/${table.id}/qr`, {
+    fetch( `${API_URL}/api/tables/${table.id}/qr`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((response) => response.blob())
@@ -41,7 +42,7 @@ function AdminPage() {
   }
 
   function toggleDish(dish) {
-    fetch(`http://127.0.0.1:8000/api/dishes/${dish.id}`, {
+    fetch( `${API_URL}/api/dishes/${dish.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",

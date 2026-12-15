@@ -469,6 +469,41 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 
 ---
 
+### Stap 18 – Eén plek voor het API-adres (15 december)
+**Gedaan**
+- `VITE_API_URL` in `.env` (en in `.env.example` met `http://127.0.0.1:8000`).
+- `src/api.js`: `export const API_URL = import.meta.env.VITE_API_URL;` (W3Schools: *JS Modules → Named Exports*).
+- De 12 vaste adressen `http://127.0.0.1:8000` vervangen met **Zoeken en vervangen** (Ctrl+Shift+H) door `API_URL + "/api/..."` of `` `${API_URL}/api/...` ``, en in 5 bestanden `import { API_URL } from "./api.js";`.
+
+**Getest**
+- Via `http://10.112.65.248:5173` (IP van de laptop) laden menu en beheer ✅. De QR-code bevat nu het IP-adres ✅.
+- Op de telefoon: ❌ nog niet gelukt. Op **eduroam** mogen apparaten niet met elkaar praten (*client isolation*) en Windows zet eduroam op "Openbaar netwerk" (firewall). Dit testen we later met de hotspot van de telefoon (zie "Demo op de telefoon").
+
+**Fouten onderweg (en wat ik ervan leerde)**
+- `JOUW_IP` letterlijk overgenomen: dat was een plekhouder.
+- Het verkeerde IP gekozen (`192.168.56.1` = virtueel netwerk). Het goede IP staat in `ipconfig` bij **"Wireless LAN adapter Wi-Fi"**.
+- Bij zoeken en vervangen bleef het oude adres staan (`API_URL + "http://127.0.0.1:8000/api/menu"`).
+- `npm run dev` ook in de **backend**-map gestart → foutmelding op `127.0.0.1:8000`. De backend heeft geen `npm run dev` nodig.
+- `0.0.0.0` is geen adres om te openen in de browser; het betekent "luister op alle netwerken".
+- `localStorage` hoort bij één adres: op `10.112.65.248:5173` moest ik opnieuw inloggen.
+
+**Waarom zo?**
+- Het adres van de API staat op **één plek**. Ander wifi? Alleen `.env` aanpassen, niet 12 regels code (configuratie gescheiden van code).
+- `API_URL + "/api/menu"`: de `+` plakt twee teksten aan elkaar: het begin (welke computer) + het einde (welk endpoint).
+
+---
+
+## Demo op de telefoon (checklist)
+1. Telefoon: **persoonlijke hotspot** aan. Laptop: verbinden met die hotspot (niet met eduroam).
+2. Windows: dit netwerk op **Privénetwerk** zetten.
+3. `ipconfig` → IPv4 bij **Wi-Fi** opzoeken.
+4. `frontend/.env`: `VITE_API_URL=http://IP:8000` en `VITE_REVERB_HOST=IP`. `backend/.env`: `FRONTEND_URL=http://IP:5173`.
+5. Backend: `php artisan config:clear`, `php artisan serve --host 0.0.0.0`, `php artisan reverb:start --debug`. Frontend: `npm run dev -- --host`.
+6. Firewall-venster: toegang toestaan voor **privénetwerken**.
+7. Inloggen als beheerder op `http://IP:5173/login` → QR-code tonen → scannen met de telefoon.
+
+---
+
 ## Opstarten (elke keer)
 1. **MAMP** → MySQL starten (groen)
 2. Backend: `php artisan serve`
@@ -497,4 +532,5 @@ Voor het bouwen van de schermen maakt dit **geen verschil**. Met deze instelling
 - [x] Keukenscherm realtime (Reverb)
 - [x] Beheer: uitverkocht aan/uit (`/beheer`)
 - [x] Beheer: QR-codes van de tafels bekijken en downloaden
+- [ ] Testen op de telefoon via hotspot (zie "Demo op de telefoon")
 - [ ] Styling volgens de mockups (mobile-first, toegankelijk)

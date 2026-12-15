@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import echo from "./echo";
+import { API_URL } from "./api.js";
 
 const nextStatus = {
   nieuw: "in_bereiding",
@@ -21,7 +22,7 @@ function KitchenPage() {
   const token = localStorage.getItem("token");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/orders", {
+    fetch(API_URL + "/api/orders", {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
@@ -45,7 +46,7 @@ useEffect(() => {
 }, []);
 
   function changeStatus(order) {
-    fetch(`http://127.0.0.1:8000/api/orders/${order.id}`, {
+    fetch( `${API_URL}/api/orders/${order.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
